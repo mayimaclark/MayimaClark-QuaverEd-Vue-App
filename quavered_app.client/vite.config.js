@@ -43,9 +43,11 @@ export default defineConfig({
     },
     server: {
         proxy: {
-            '^/weatherforecast': {
+            '^/api': {
                 target,
-                secure: false
+                secure: false,
+                changeOrigin: true,
+                rewrite: (path) => path.replace(/^\/api/,'')
             }
         },
         port: 5173,

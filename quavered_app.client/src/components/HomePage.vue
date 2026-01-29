@@ -1,53 +1,33 @@
 <template>
-  <div class="d-flex align-items-center vh-100">
-    <div class="mx-auto">
+  <div class="d-flex align-items-center mt-2 justify-content-center">
+    <div class="mx-auto" v-if="loading">
       <img alt="Q logo" src="./icons/Q_Icon.png" class="align-middle rotate" />
       <div class="fs-5 font-monospace text-center"> QuaverEd, Inc. </div>
     </div>
-    <div v-if="post" class="content">
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Temp. (C)</th>
-            <th>Temp. (F)</th>
-            <th>Summary</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="forecast in post" :key="forecast.date">
-            <td>{{ forecast.date }}</td>
-            <td>{{ forecast.temperatureC }}</td>
-            <td>{{ forecast.temperatureF }}</td>
-            <td>{{ forecast.summary }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <repository-table
+      class="content"
+      v-if="!loading && repositories != null && repositories.length > 0"
+      :loading="loading"
+      :repositories="repositories" />
   </div>
 </template>
-<style>
- .rotate {
-  animation: rotation 3s linear infinite;
-}
-  @keyframes rotation {
-    from {
-      transform: rotate3d(0, 1, 0, 0deg);
-    }
-
-    to {
-      transform: rotate3d(0, 1, 0, 360deg);
-    }
-  }
-</style>
 <script lang="js">
   import { defineComponent } from 'vue';
+  import { library } from '@fortawesome/fontawesome-svg-core';
+  import { faEye } from '@fortawesome/free-solid-svg-icons';
+  import RepositoryTable from './repositories/RepositoryTable.vue';
+
+  library.add(faEye);
 
   export default defineComponent({
+    components: {
+      RepositoryTable
+    },
     data() {
       return {
         loading: false,
-        post: null
+        repositories: null,
+        viewDetailsOpen: false
       };
     },
     created() {
@@ -61,13 +41,18 @@
     },
     methods: {
       fetchData() {
-        this.post = null;
+        this.repositories = null;
         this.loading = true;
 
-        fetch('Home')
+        fetch('/api/Repo/top-repos', {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          })
           .then(r => r.json())
-          .then(json => {
-            this.post = json;
+          .then(data => {
+            this.repositories = data;
             this.loading = false;
             return;
           });
@@ -75,3 +60,17 @@
     },
   });
 </script>
+<style lang="scss" scoped>
+.rotate {
+  animation: rotation 3s linear infinite;
+}
+@keyframes rotation {
+  from {
+    transform: rotate3d(0, 1, 0, 0deg);
+  }
+
+  to {
+    transform: rotate3d(0, 1, 0, 360deg);
+  }
+}
+</style>

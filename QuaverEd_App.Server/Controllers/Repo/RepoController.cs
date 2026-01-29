@@ -4,12 +4,12 @@ using QuaverEd_App.Server.Core.Repo;
 namespace QuaverEd_App.Server.Controllers.Repo
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("[controller]")]
     public class RepoController(IRepoManager repoManager) : ControllerBase
     {
         private readonly IRepoManager _repoManager = repoManager ?? throw new ArgumentNullException(nameof(repoManager));
 
-        [HttpPatch("top-repos")]
+        [HttpPut("top-repos")]
         public async Task<IActionResult> GetAndUpdateLatestTopRepositoriesAsync()
         {
             var repositories = await _repoManager.GetAndUpdateLatestTopRepositoriesAsync();
