@@ -4,6 +4,7 @@
       <img alt="Q logo" src="./icons/Q_Icon.png" class="align-middle rotate" />
       <div class="fs-5 font-monospace text-center"> QuaverEd, Inc. </div>
     </div>
+    <!-- dedicated component for displaying top repo. only show if data has loaded -->
     <repository-table
       class="content"
       v-if="!loading && repositories != null && repositories.length > 0"
@@ -13,11 +14,8 @@
 </template>
 <script lang="js">
   import { defineComponent } from 'vue';
-  import { library } from '@fortawesome/fontawesome-svg-core';
-  import { faEye } from '@fortawesome/free-solid-svg-icons';
   import RepositoryTable from './repositories/RepositoryTable.vue';
 
-  library.add(faEye);
 
   export default defineComponent({
     components: {
@@ -41,21 +39,20 @@
     },
     methods: {
       fetchData() {
-        this.repositories = null;
         this.loading = true;
-
+        // grab the data from the api and set then update loading flag to display
         fetch('/api/Repo/top-repos', {
-            method: 'PUT',
-            headers: {
-              'Content-Type': 'application/json'
-            }
-          })
-          .then(r => r.json())
-          .then(data => {
-            this.repositories = data;
-            this.loading = false;
-            return;
-          });
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        })
+        .then(r => r.json())
+        .then(data => {
+          this.repositories = data;
+          this.loading = false;
+          return;
+        });
       }
     },
   });

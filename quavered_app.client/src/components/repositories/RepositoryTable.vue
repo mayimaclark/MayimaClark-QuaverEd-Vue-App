@@ -70,12 +70,14 @@
       }
     },
     computed: {
+      //logic to get the max number of pages for pagination
       maxPage() {
         if (this.repositories.length > 1) {
           return Math.ceil(this.repositories.length / this.repositoriesPerPage);
         }
         return 1;
       },
+      //component to return ten max repos at a time determined by the current selected page
       paginatedRepositories() {
         const start = (this.currentPage - 1) * this.repositoriesPerPage;
         const end = start + this.repositoriesPerPage;
@@ -87,20 +89,24 @@
         const repo = this.repositories?.find(r => r.id === id);
         if (repo)
         {
+          //camelcase props on return and format dates to display details properly
           this.selectedRepository = camelcaseKeys(repo);
           this.selectedRepository.createdDate = this.formatDate(this.selectedRepository.createdAt);
           this.selectedRepository.lastPushDate = this.formatDate(this.selectedRepository.createdAt);
           this.viewDetailsOpen = true;
         }
       },
+      //format date values in returned repo list for details display
       formatDate(date) {
         return new Date(date).toISOString().split('T')[0];
       },
+      //determine the next page based off the current page and max pages
       nextPage () {
         if (this.currentPage < this.maxPage) {
           this.currentPage++;
         }
       },
+      //determine the previous page based off the current page and minimum number of pages
       previousPage () {
         if (this.currentPage > 1) {
           this.currentPage--;

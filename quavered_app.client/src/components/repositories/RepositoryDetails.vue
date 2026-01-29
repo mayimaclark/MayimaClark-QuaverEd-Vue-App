@@ -35,6 +35,7 @@
       selected: Object
     },
     methods: {
+      //bubble up event to reset the selected repo and close the detail view
       viewTable () {
         this.$emit("update-view-details-open", false);
         this.$emit("update-selected", null);
